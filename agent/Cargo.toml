@@ -1,0 +1,54 @@
+[package]
+name        = "safenet-agent"
+version     = "0.1.0"
+edition     = "2021"
+description = "SafeNet on-device network filter agent"
+
+[[bin]]
+name = "safenet-agent"
+path = "src/main.rs"
+
+[features]
+# dev-mode: uses a simulated TCP listener instead of OS network hooks.
+# Safe to run without root/driver privileges.
+default  = ["dev-mode"]
+dev-mode = []
+
+[dependencies]
+shared-types     = { workspace = true }
+tokio            = { workspace = true }
+axum             = { workspace = true }
+reqwest          = { workspace = true }
+serde            = { workspace = true }
+serde_json       = { workspace = true }
+thiserror        = { workspace = true }
+anyhow           = { workspace = true }
+dashmap          = { workspace = true }
+tracing          = { workspace = true }
+tracing-subscriber = { workspace = true }
+chrono           = { workspace = true }
+uuid             = { workspace = true }
+bytes            = { workspace = true }
+tower-http       = { workspace = true }
+rustls           = { workspace = true }
+tokio-rustls     = { workspace = true }
+rcgen            = { workspace = true }
+rustls-pemfile   = { workspace = true }
+webpki-roots     = { workspace = true }
+
+# Platform-specific (only compiled on the target OS)
+[target.'cfg(target_os = "linux")'.dependencies]
+nfq = "0.2"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_NetworkManagement_WindowsFilteringPlatform",
+    "Win32_Foundation",
+    "Win32_Security",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+
+[dev-dependencies]
+tokio = { workspace = true }

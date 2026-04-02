@@ -1,0 +1,88 @@
+# SafeNet: Local Development Stack
+#
+# Runs all services on your machine without any AWS or OS-level privileges.
+# The Rust agent runs in dev-mode (TCP listener on :8080, no OS network hook).
+#
+# Usage:
+#   docker-compose up
+#   Open http://localhost:5173 for the dashboard
+#   Open http://localhost:8001/docs for the classifier OpenAPI docs
+#
+# Service ports:
+#   5173  React dashboard (Vite dev server)
+#   8001  Python classifier API
+#   9090  Rust agent control server
+#   8080  Rust agent dev-mode TCP listener
+#   5432  PostgreSQL
+
+version: "3.9"
+
+services:
+
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB:       safenet
+      POSTGRES_USER:     safenet
+      POSTGRES_PASSWORD: safenet_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U safenet"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Python Classifier API ───────────────────────────────────────────────────
+  classifier:
+    build:
+      context: ./classifier
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: "postgresql+asyncpg://safenet:safenet_dev@postgres:5432/safenet"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8001/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Rust Agent (dev-mode) ───────────────────────────────────────────────────
+  agent:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    ports:
+      - "9090:9090"   # control server
+      - "8080:8080"   # dev-mode TCP listener
+    environment:
+      SAFENET_CLOUD_URL:        "http://classifier:8001"
+      SAFENET_CLASSIFIER_URL:   "http://classifier:8001"
+      SAFENET_STUDENT_ID:       "dev-student-001"
+      SAFENET_TLS_INSPECT:      "false"
+      RUST_LOG:                 "safenet_agent=debug,tower_http=warn"
+    depends_on:
+      classifier:
+        condition: service_healthy
+
+  # ── React Dashboard ─────────────────────────────────────────────────────────
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE: "http://localhost:8001"
+    depends_on:
+      - classifier
+
+volumes:
+  postgres_data:

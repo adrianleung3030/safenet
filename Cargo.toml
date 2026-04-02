@@ -1,0 +1,26 @@
+[workspace]
+members  = ["shared-types", "agent"]
+resolver = "2"
+
+[workspace.dependencies]
+tokio        = { version = "1",      features = ["full"] }
+axum         = { version = "0.7",    features = ["json"] }
+reqwest      = { version = "0.12",   features = ["json", "rustls-tls"], default-features = false }
+serde        = { version = "1",      features = ["derive"] }
+serde_json   = "1"
+thiserror    = "1"
+anyhow       = "1"
+dashmap      = "5"
+tracing      = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+chrono       = { version = "0.4",    features = ["serde"] }
+url          = "2"
+uuid         = { version = "1",      features = ["v4"] }
+bytes        = "1"
+tower-http   = { version = "0.5",    features = ["cors", "trace"] }
+rustls           = { version = "0.23", default-features = false, features = ["ring", "std"] }
+tokio-rustls     = "0.26"
+rcgen            = "0.14"
+rustls-pemfile   = "2"
+webpki-roots     = "1"
+shared-types     = { path = "shared-types" }

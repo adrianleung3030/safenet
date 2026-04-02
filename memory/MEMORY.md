@@ -1,0 +1,2 @@
+- [Writing style requirements](feedback_style.md) — no em dashes or dashes-as-em-dashes; use colons, semicolons, or reword
+- [Language and timezone](feedback_locale.md) — Australian English throughout; timestamps in Australia/Sydney timezone

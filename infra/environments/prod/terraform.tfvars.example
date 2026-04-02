@@ -1,0 +1,14 @@
+# Copy this file to terraform.tfvars and fill in the values.
+# Never commit terraform.tfvars; it contains secrets.
+
+aws_region       = "ap-southeast-2"
+name             = "safenet"
+environment      = "prod"
+
+# ECR image URI built by CI pipeline
+classifier_image = "123456789012.dkr.ecr.ap-southeast-2.amazonaws.com/safenet-classifier:latest"
+
+# Database password: use AWS Secrets Manager in production
+db_password      = "CHANGE_ME_USE_SECRETS_MANAGER"
+
+availability_zones = ["ap-southeast-2a", "ap-southeast-2b"]
